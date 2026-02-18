@@ -1,0 +1,31 @@
+body {
+  margin: 0;
+  font-family: Arial;
+  background: linear-gradient(120deg,#0f2027,#203a43,#2c5364);
+  color: white;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px;
+}
+
+.hero {
+  text-align: center;
+  padding: 80px;
+}
+
+.card-3d {
+  display: inline-block;
+  margin: 20px;
+  padding: 40px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  transform: perspective(600px) rotateY(10deg);
+  transition: transform 0.5s;
+}
+
+.card-3d:hover {
+  transform: rotateY(0deg) scale(1.1);
+}
