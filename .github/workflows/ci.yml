@@ -28,7 +28,7 @@ jobs:
         run: |
           report=target/surefire-reports/TEST-com.example.productfeedback.PostgresMigrationTests.xml
           test -f "$report"
-          rg 'tests="1".*skipped="0"|skipped="0".*tests="1"' "$report"
+          grep -Eq 'tests="1".*skipped="0"|skipped="0".*tests="1"' "$report"
 
   frontend:
     runs-on: ubuntu-latest
