@@ -1,0 +1,12 @@
+package com.example.productfeedback.repository;
+
+import com.example.productfeedback.model.AuditLog;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
+    List<AuditLog> findByOrderByCreatedAtDesc();
+    List<AuditLog> findByPerformedByOrderByCreatedAtDesc(Long performedBy);
+    List<AuditLog> findByEntityTypeAndEntityIdOrderByCreatedAtDesc(String entityType, Long entityId);
+}
