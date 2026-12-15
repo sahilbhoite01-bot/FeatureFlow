@@ -60,6 +60,7 @@ jobs:
       - name: Validate the Compose model with ephemeral credentials
         run: |
           export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          export NOTIFICATIONS_DB_PASSWORD="$(openssl rand -hex 24)"
           export JWT_SECRET="$(openssl rand -hex 32)"
           docker compose config --quiet
           docker compose build

@@ -8,6 +8,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import PageErrorBoundary from "./components/PageErrorBoundary";
 import Onboarding from "./components/Onboarding";
+import SupportChat from "./components/SupportChat";
 import { useAuth } from "./context/AuthContext";
 
 const Home = lazy(() => import("./pages/Home"));
@@ -194,6 +195,7 @@ function App() {
           </motion.div>
         </div>
         {!application && !authScreen && <Footer />}
+        <SupportChat key={user?.id ?? "guest"} />
       </div>
     </MotionConfig>
   );

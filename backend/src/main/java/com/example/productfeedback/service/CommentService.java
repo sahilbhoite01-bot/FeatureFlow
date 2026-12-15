@@ -21,12 +21,12 @@ public class CommentService {
     private final CommentRepository commentRepository;
     private final FeatureRepository featureRepository;
     private final FeatureSubscriptionRepository subscriptionRepository;
-    private final NotificationService notifications;
+    private final NotificationPublisher notifications;
 
     public CommentService(CommentRepository commentRepository,
                           FeatureRepository featureRepository,
                           FeatureSubscriptionRepository subscriptionRepository,
-                          NotificationService notifications) {
+                          NotificationPublisher notifications) {
         this.commentRepository = commentRepository;
         this.featureRepository = featureRepository;
         this.subscriptionRepository = subscriptionRepository;

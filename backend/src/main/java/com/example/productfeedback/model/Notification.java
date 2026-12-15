@@ -1,14 +1,9 @@
 package com.example.productfeedback.model;
 
-import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "notifications")
 public class Notification {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private Long userId;
@@ -18,7 +13,6 @@ public class Notification {
     private String message;
     private Long featureId;
 
-    @Column(name = "is_read")
     private boolean read;
 
     private LocalDateTime createdAt;
@@ -42,6 +36,8 @@ public class Notification {
     public void setId(Long id) { this.id = id; }
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
+    public boolean belongsToPersonalAccount() { return personalAccount; }
+    public void setPersonalAccount(boolean personalAccount) { this.personalAccount = personalAccount; }
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
     public String getTitle() { return title; }

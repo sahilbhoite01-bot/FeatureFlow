@@ -8,11 +8,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.context.ApplicationEventPublisher;
 import com.example.productfeedback.service.NotificationStreamService.NotificationCreated;
+import org.springframework.context.annotation.Profile;
 
 import java.util.List;
 
 @Service
-public class NotificationService {
+@Profile("!split-notifications")
+public class NotificationService implements NotificationPublisher {
 
     private final NotificationRepository notificationRepository;
     private final ApplicationEventPublisher events;
@@ -23,9 +25,16 @@ public class NotificationService {
     }
 
     @Transactional
+    @Override
     public void create(Notification notification) {
         Notification created = notificationRepository.save(notification);
         events.publishEvent(new NotificationCreated(created.getUserId(), created.getId()));
+    }
+
+    @Transactional
+    @Override
+    public void deleteAccountNotifications(Long userId) {
+        notificationRepository.deleteByUserIdAndPersonalAccountTrue(userId);
     }
 
     public List<Notification> getNotifications(Long userId) {
@@ -38,10 +47,9 @@ public class NotificationService {
 
     @Transactional
     public void markAsRead(Long notificationId, Long userId) {
-        Notification notif = notificationRepository.findByIdAndUserIdAndPersonalAccountTrue(notificationId, userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification not found"));
-        notif.setRead(true);
-        notificationRepository.save(notif);
+        if (notificationRepository.markAsRead(notificationId, userId) == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Notification not found");
+        }
     }
 
     @Transactional

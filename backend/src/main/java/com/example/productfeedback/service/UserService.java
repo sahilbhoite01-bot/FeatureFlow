@@ -2,13 +2,11 @@ package com.example.productfeedback.service;
 
 import com.example.productfeedback.model.Comment;
 import com.example.productfeedback.model.Feature;
-import com.example.productfeedback.model.Notification;
 import com.example.productfeedback.model.User;
 import com.example.productfeedback.model.Vote;
 import com.example.productfeedback.repository.CommentRepository;
 import com.example.productfeedback.repository.AuthSessionRepository;
 import com.example.productfeedback.repository.FeatureRepository;
-import com.example.productfeedback.repository.NotificationRepository;
 import com.example.productfeedback.repository.UserRepository;
 import com.example.productfeedback.repository.VoteRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,7 +22,7 @@ public class UserService {
     private final FeatureRepository featureRepository;
     private final VoteRepository voteRepository;
     private final CommentRepository commentRepository;
-    private final NotificationRepository notificationRepository;
+    private final NotificationPublisher notifications;
     private final PasswordEncoder passwordEncoder;
     private final AuthSessionRepository sessions;
     private final WorkspaceService workspaces;
@@ -34,14 +32,14 @@ public class UserService {
                        FeatureRepository featureRepository,
                        VoteRepository voteRepository,
                        CommentRepository commentRepository,
-                       NotificationRepository notificationRepository,
+                       NotificationPublisher notifications,
                        PasswordEncoder passwordEncoder, AuthSessionRepository sessions,
                        WorkspaceService workspaces, EmailVerificationService verification) {
         this.userRepository = userRepository;
         this.featureRepository = featureRepository;
         this.voteRepository = voteRepository;
         this.commentRepository = commentRepository;
-        this.notificationRepository = notificationRepository;
+        this.notifications = notifications;
         this.passwordEncoder = passwordEncoder;
         this.sessions = sessions;
         this.workspaces = workspaces;
@@ -102,7 +100,7 @@ public class UserService {
         sessions.revokeByUserId(uid);
         voteRepository.deleteByUserId(uid);
         commentRepository.deleteByUserId(uid);
-        notificationRepository.deleteByUserIdAndPersonalAccountTrue(uid);
+        notifications.deleteAccountNotifications(uid);
         userRepository.delete(user);
     }
 

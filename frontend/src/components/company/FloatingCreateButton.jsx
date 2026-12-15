@@ -11,7 +11,10 @@ const FloatingCreateButton = ({ onCreateFeedback, onCreateFeature }) => {
   ];
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <div className="fixed z-50 flex flex-col items-end gap-3" style={{
+      bottom: "calc(var(--support-chat-bottom, 16px) + var(--support-chat-size, 56px) + 12px)",
+      right: "var(--support-chat-right, 16px)",
+    }}>
       <AnimatePresence>
         {open && options.map((opt, i) => (
           <motion.button

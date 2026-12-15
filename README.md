@@ -19,6 +19,10 @@
 
 Workspace owners can invite teammates, assign roles, and manage access to their workspace.
 
+Open **Help chat** in the bottom-right corner for guidance on submitting feedback, using workspaces, and finding product updates.
+
+To enable OpenAI replies, set `OPENAI_API_KEY` in the root `.env`. With the application images built, run `docker compose up -d --no-deps --wait backend` and then `docker compose restart frontend`. Only the Core API receives the key. Built-in guidance remains available when OpenAI is unavailable or has reached the request limit. The backend defaults to `gpt-5.4-mini` and allows up to 300 OpenAI requests per UTC day per running instance.
+
 ## Quickstart
 
 You’ll need Git and Docker with Compose. Run these commands from PowerShell or a terminal with `git` and `docker` on the path.
@@ -28,7 +32,7 @@ git clone https://github.com/sahilbhoite01-bot/FeatureFlow.git
 cd FeatureFlow
 ```
 
-1. Copy [`.env.example`](.env.example) to `.env` in the repository root. Set `POSTGRES_PASSWORD` and `JWT_SECRET` to two different randomly generated values. Use at least 32 bytes for `JWT_SECRET`.
+1. Copy [`.env.example`](.env.example) to `.env` in the repository root. Set `POSTGRES_PASSWORD`, `NOTIFICATIONS_DB_PASSWORD`, and `JWT_SECRET` to three different randomly generated values. Use at least 32 bytes for `JWT_SECRET`. For an existing installation, add `NOTIFICATIONS_DB_PASSWORD` to your current `.env` and keep your PostgreSQL volume and existing credentials.
 2. Build and start the stack.
 
    ```sh
@@ -38,7 +42,14 @@ cd FeatureFlow
 3. Open [FeatureFlow](http://localhost:3000). Try the interactive inbox on the home page with sample data, or select **Create workspace** to start your own.
 4. If you create an account, open [Mailpit](http://localhost:8025) and follow the verification link in your email. Sign in to create your workspace.
 
-Use `docker compose logs -f` to watch the startup logs and `docker compose down` to stop the stack. The PostgreSQL volume keeps local data between runs.
+Use `docker compose logs -f` to watch the startup logs and `docker compose down` to stop the stack. Named volumes keep PostgreSQL and Redis data between runs.
+
+FeatureFlow stores application data in PostgreSQL. Redis runs on the internal Docker network and is available for future features. To open either database from the project folder, use the bundled command-line clients.
+
+```sh
+docker compose exec postgres psql -U featureflow -d featureflow
+docker compose exec redis redis-cli
+```
 
 ## Tech stack
 
@@ -47,9 +58,11 @@ Use `docker compose logs -f` to watch the startup logs and `docker compose down`
 | [Frontend](frontend/) | React, Vite, Tailwind CSS, TanStack Query |
 | [Backend](backend/) | Java 21, Spring Boot, Spring Security, Spring Data JPA |
 | [Database migrations](backend/src/main/resources/db/) | PostgreSQL 16 with Docker Compose, H2 for local backend development, Flyway migrations |
-| [Local stack](compose.yaml) | Docker Compose, Nginx, Mailpit |
+| [Local stack](compose.yaml) | Docker Compose, Nginx, Mailpit, Redis |
 
-Nginx serves the frontend and forwards `/api/` requests to Spring Boot. Flyway applies the database migrations on startup, and Mailpit captures local verification and password reset emails.
+Nginx serves the frontend and sends `/api/notifications` requests to the Notifications service. The Core API handles the other endpoints and validates sessions for both services. Docker Compose runs them as separate Spring Boot processes built from the same backend artifact.
+
+Flyway moves existing notification records into the Notifications schema on startup, preserving IDs, timestamps, and read status. The Core API queues comment, status, release, and account deletion events in PostgreSQL. The Notifications service processes them when it is available. Mailpit captures local verification and password reset emails.
 
 ## Development checks
 

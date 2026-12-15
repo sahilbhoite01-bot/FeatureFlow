@@ -42,7 +42,7 @@ public class FeatureService {
     private final FeatureRepository featureRepository;
     private final VoteRepository voteRepository;
     private final FeatureSubscriptionRepository subscriptionRepository;
-    private final NotificationService notifications;
+    private final NotificationPublisher notifications;
     private final UserRepository userRepository;
     private final CompanyRepository companyRepository;
     private final FeedbackRepository feedbackRepository;
@@ -61,7 +61,7 @@ public class FeatureService {
     public FeatureService(FeatureRepository featureRepository,
                           VoteRepository voteRepository,
                           FeatureSubscriptionRepository subscriptionRepository,
-                          NotificationService notifications,
+                          NotificationPublisher notifications,
                           UserRepository userRepository, CompanyRepository companyRepository, FeedbackRepository feedbackRepository) {
         this.featureRepository = featureRepository;
         this.voteRepository = voteRepository;

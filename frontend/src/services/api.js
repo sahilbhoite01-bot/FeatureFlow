@@ -575,6 +575,19 @@ async function requestJson(path, method = "GET", data) {
   return handleResponse(response);
 }
 
+export const chatbotAPI = {
+  chat: async (message, history) => {
+    const response = await fetch(`${API_BASE}/api/ai/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, ...(history?.length ? { history } : {}) }),
+    });
+    const answer = await handleResponse(response);
+    if (typeof answer?.reply !== "string") throw new Error(answer?.error || "Chat is unavailable.");
+    return answer;
+  },
+};
+
 export const workspaceAPI = {
   list: () => requestJson("/api/workspaces"),
   create: (data) => requestJson("/api/workspaces", "POST", data),

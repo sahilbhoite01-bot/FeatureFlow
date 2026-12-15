@@ -54,6 +54,7 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/ai/chat").permitAll()
                 .requestMatchers("/api/upload", "/api/upload/**", "/uploads/**", "/api/ai/**", "/ws/**", "/h2-console/**").denyAll()
                 .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/refresh", "/api/auth/logout").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/verify-email", "/api/auth/resend-verification").permitAll()

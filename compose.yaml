@@ -14,6 +14,18 @@ services:
       retries: 15
     networks: [data]
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - featureflow-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [data]
+
   mailpit:
     image: axllent/mailpit:v1.27
     ports:
@@ -23,11 +35,14 @@ services:
   backend:
     build: ./backend
     environment:
-      SPRING_PROFILES_ACTIVE: postgresql
+      SPRING_PROFILES_ACTIVE: postgresql,split-notifications
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/featureflow
       SPRING_DATASOURCE_USERNAME: featureflow
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a local environment file}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in a local environment file}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini}
+      OPENAI_CHAT_DAILY_LIMIT: ${OPENAI_CHAT_DAILY_LIMIT:-300}
       SESSION_SECURE_COOKIE: "false"
       APP_BASE_URL: http://localhost:3000
       SUPPORT_EMAIL: support@featureflow.test
@@ -47,6 +62,41 @@ services:
       retries: 12
       start_period: 25s
     networks: [web, data, mail]
+
+  notifications-db-setup:
+    image: postgres:16-alpine
+    environment:
+      PGHOST: postgres
+      PGDATABASE: featureflow
+      PGUSER: featureflow
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a local environment file}
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?Set NOTIFICATIONS_DB_PASSWORD in a local environment file}
+    command: ["psql", "--no-psqlrc", "--set=ON_ERROR_STOP=1", "--single-transaction", "--file=/setup.sql"]
+    volumes:
+      - ./backend/db/setup-notifications.sql:/setup.sql:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [data]
+
+  notifications:
+    build: ./backend
+    environment:
+      FEATUREFLOW_MODE: notifications
+      FEATUREFLOW_CORE_URL: http://backend:8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/featureflow?currentSchema=featureflow_notifications
+      SPRING_DATASOURCE_USERNAME: featureflow_notifications
+      SPRING_DATASOURCE_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?Set NOTIFICATIONS_DB_PASSWORD in a local environment file}
+    depends_on:
+      notifications-db-setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+    networks: [web, data]
 
   frontend:
     build: ./frontend
@@ -70,3 +120,4 @@ networks:
 
 volumes:
   featureflow-db:
+  featureflow-redis:

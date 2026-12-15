@@ -73,6 +73,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/notification-session")
+    public ResponseEntity<Long> notificationSession(@AuthenticationPrincipal AccountPrincipal actor) {
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(actor.requireUserId());
+    }
+
     @PostMapping("/forgot-password")
     public Map<String, Object> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
         authService.forgotPassword(request.getEmail());
