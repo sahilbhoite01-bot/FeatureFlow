@@ -25,6 +25,14 @@ To enable OpenAI replies, set `OPENAI_API_KEY` in the root `.env`. With the appl
 
 ## Quickstart
 
+### In your browser
+
+In the GitHub repository, select **Code → Codespaces → Create codespace**. Codespaces builds and starts the Docker Compose stack and generates credentials for its database and sessions. Once the services are ready, use the **Ports** tab to open **FeatureFlow** (3000) or **Mailpit** (8025). Mailpit holds the verification and password reset emails.
+
+To start the stack again from the Codespaces terminal, run `bash .devcontainer/start.sh`.
+
+### On your computer
+
 You’ll need Git and Docker with Compose. Run these commands from PowerShell or a terminal with `git` and `docker` on the path.
 
 ```sh

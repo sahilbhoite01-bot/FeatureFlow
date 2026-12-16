@@ -1,0 +1,13 @@
+{
+  "name": "FeatureFlow",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "forwardPorts": [3000, 8025],
+  "portsAttributes": {
+    "3000": { "label": "FeatureFlow", "onAutoForward": "notify" },
+    "8025": { "label": "Mailpit", "onAutoForward": "silent" }
+  },
+  "postStartCommand": "bash .devcontainer/start.sh"
+}

@@ -43,8 +43,9 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini}
       OPENAI_CHAT_DAILY_LIMIT: ${OPENAI_CHAT_DAILY_LIMIT:-300}
-      SESSION_SECURE_COOKIE: "false"
-      APP_BASE_URL: http://localhost:3000
+      SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-false}"
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       SUPPORT_EMAIL: support@featureflow.test
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: 1025
