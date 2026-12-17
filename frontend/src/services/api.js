@@ -520,6 +520,11 @@ export const companyAPI = {
 };
 
 export const authAPI = {
+  googleStartUrl: `${API_BASE}/api/auth/google/start`,
+  googleAvailability: async (signal) => {
+    const result = await fetch(`${API_BASE}/api/auth/google`, { signal });
+    return result.ok && (await result.json()).enabled === true;
+  },
   verifyEmail: (token) => requestJson("/api/auth/verify-email", "POST", { token }),
   resendVerification: (email) => requestJson("/api/auth/resend-verification", "POST", { email }),
   register: async (data) => {

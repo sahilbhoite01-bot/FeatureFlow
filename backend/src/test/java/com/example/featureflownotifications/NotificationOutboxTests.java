@@ -32,6 +32,7 @@ class NotificationOutboxTests {
 
         Flyway.configure().dataSource(core)
                 .locations("classpath:db/postgresql", "classpath:db/common", "classpath:db/notifications")
+                .outOfOrder(true)
                 .load().migrate();
         assertThat(coreDatabase.queryForMap("""
                 SELECT user_id, is_read, created_at FROM featureflow_notifications.notifications WHERE id = ?

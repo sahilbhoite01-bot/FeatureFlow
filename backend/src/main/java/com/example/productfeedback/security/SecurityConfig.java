@@ -58,6 +58,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/upload", "/api/upload/**", "/uploads/**", "/api/ai/**", "/ws/**", "/h2-console/**").denyAll()
                 .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/refresh", "/api/auth/logout").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/verify-email", "/api/auth/resend-verification").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/google", "/api/auth/google/start", "/api/auth/google/callback").permitAll()
                 .requestMatchers("/api/contact").permitAll()
 
                 // Swagger UI

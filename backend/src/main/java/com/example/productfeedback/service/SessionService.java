@@ -47,18 +47,23 @@ public class SessionService {
 
     @Transactional
     public Credentials issue(User user) {
-        return create(user.getId(), null);
+        return create(user.getId(), null, false);
+    }
+
+    @Transactional
+    public Credentials issuePersonal(User user) {
+        return create(user.getId(), null, true);
     }
 
     @Transactional
     public Credentials issue(Company company) {
-        return create(null, company.getId());
+        return create(null, company.getId(), false);
     }
 
-    private Credentials create(Long userId, Long companyId) {
+    private Credentials create(Long userId, Long companyId, boolean personalOnly) {
         String secret = newToken();
         AuthSession session = sessions.save(new AuthSession(UUID.randomUUID().toString(), userId, companyId,
-                hashToken(secret), Instant.now().plus(refreshLifetime)));
+                hashToken(secret), Instant.now().plus(refreshLifetime), personalOnly));
         return credentials(session, secret);
     }
 
@@ -108,6 +113,7 @@ public class SessionService {
         String accessToken;
         if (session.getUserId() != null) {
             User user = users.findById(session.getUserId()).orElseThrow(SessionService::invalidSession);
+            if (session.isPersonalOnly() && !"USER".equals(JwtService.userRole(user))) throw invalidSession();
             accessToken = jwt.generateToken(user, session.getId());
         } else {
             Company company = companies.findById(session.getCompanyId()).orElseThrow(SessionService::invalidSession);

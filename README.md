@@ -59,6 +59,14 @@ docker compose exec postgres psql -U featureflow -d featureflow
 docker compose exec redis redis-cli
 ```
 
+### Enable Google sign-in
+
+Create a Google OAuth client with the **Web application** type and register `http://localhost:3000/api/auth/google/callback` as an authorized redirect URI for local development. For a deployed site, set `APP_BASE_URL` to the public HTTPS origin, set `SESSION_SECURE_COOKIE=true`, and register the same callback path on that origin. If Google's consent screen is in Testing, add the accounts that will sign in as test users. [Google OpenID Connect setup](https://developers.google.com/identity/openid-connect/openid-connect)
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the ignored root `.env` for local development or in the backend's secret settings for a deployment. With Docker Compose, run `docker compose up -d --build` to apply the settings and update the sign-in screens. In Codespaces, register the callback on the forwarded HTTPS URL for port 3000 and run `bash .devcontainer/start.sh` to apply that origin.
+
+Continue with Google accepts Gmail and Google Workspace accounts for personal sign-in. A verified personal FeatureFlow account with the same email can use Google to access its existing feedback and workspaces. If the FeatureFlow email is still unverified, verify it through the existing email flow first.
+
 ## Tech stack
 
 | Layer | Technologies |

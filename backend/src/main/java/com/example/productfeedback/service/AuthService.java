@@ -64,6 +64,47 @@ public class AuthService {
     }
 
     @Transactional
+    public User loginWithGoogle(GoogleIdentity identity) {
+        return userRepository.findByGoogleSubject(identity.subject())
+                .map(AuthService::requirePersonalAccount)
+                .orElseGet(() -> connectGoogleAccount(identity));
+    }
+
+    private User connectGoogleAccount(GoogleIdentity identity) {
+        var matches = userRepository.findAllByEmailIgnoreCase(identity.email());
+        if (matches.size() > 1) throw googleAccountConflict();
+
+        User user;
+        if (matches.isEmpty()) {
+            user = new User();
+            user.setEmail(identity.email());
+            user.setEmailVerified(true);
+            user.setName(identity.name());
+            user.setPassword(passwordEncoder.encode(SessionService.newToken()));
+        } else {
+            user = requirePersonalAccount(matches.getFirst());
+            if (!user.isEmailVerified() || (user.getGoogleSubject() != null
+                    && !user.getGoogleSubject().equals(identity.subject()))) {
+                throw googleAccountConflict();
+            }
+        }
+
+        user.setGoogleSubject(identity.subject());
+        return userRepository.saveAndFlush(user);
+    }
+
+    private static User requirePersonalAccount(User user) {
+        if (!"USER".equals(JwtService.userRole(user))) throw googleAccountConflict();
+        return user;
+    }
+
+    private static ResponseStatusException googleAccountConflict() {
+        return new ResponseStatusException(HttpStatus.CONFLICT);
+    }
+
+    public record GoogleIdentity(String subject, String email, String name) {}
+
+    @Transactional
     public void forgotPassword(String email) {
         if (userRepository.findByEmail(email).isEmpty()) return;
 

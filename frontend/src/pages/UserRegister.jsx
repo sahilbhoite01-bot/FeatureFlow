@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { AuthForm, PasswordField } from "../components/AuthForm";
+import GoogleSignIn from "../components/GoogleSignIn";
 
 export default function UserRegister() {
   const { registerUser } = useAuth();
@@ -29,6 +30,7 @@ export default function UserRegister() {
   }
 
   return <AuthForm title={workspaceIntent ? "Create a workspace" : "Create an account"} description={workspaceIntent ? "Create a personal account and verify your email to set up a workspace." : "Join FeatureFlow to share ideas, vote, and follow product updates."}>
+    <GoogleSignIn returnTo={workspaceIntent ? "/workspaces" : "/features"} disabled={busy} />
     <form className="ff-auth-fields" onSubmit={register}>
       <label className="ff-label">Name<input className="ff-field" name="name" autoComplete="name" required maxLength={255} /></label>
       <label className="ff-label">Email<input className="ff-field" name="email" type="email" autoComplete="email" required /></label>

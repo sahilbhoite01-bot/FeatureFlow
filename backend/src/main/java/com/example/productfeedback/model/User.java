@@ -19,6 +19,8 @@ public class User implements Serializable {
     private String email;
     private boolean emailVerified;
 
+    private String googleSubject;
+
     private String password;
 
     private String role;
@@ -47,6 +49,10 @@ public class User implements Serializable {
     public void setEmail(String email) { this.email = email; }
     public boolean isEmailVerified() { return emailVerified; }
     public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+
+    @JsonIgnore
+    public String getGoogleSubject() { return googleSubject; }
+    public void setGoogleSubject(String googleSubject) { this.googleSubject = googleSubject; }
 
     @JsonIgnore
     public String getPassword() { return password; }
